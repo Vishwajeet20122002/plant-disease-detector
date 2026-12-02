@@ -1,0 +1,26 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# IDE and system
+.idea/
+.DS_Store
+
+# Dataset
+data/
+
+# Uploaded images
+static/uploads/
+
+# Model cache
+model/__pycache__/
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Training checkpoints and temporary files
+*.ckpt
+*.log
+

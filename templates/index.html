@@ -1,0 +1,591 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeafAI | Plant Disease Detection</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+    --green: #176b45;
+    --green-dark: #104b32;
+    --green-light: #e9f5ed;
+    --bg: #f5f8f5;
+    --white: #ffffff;
+    --text: #172d22;
+    --muted: #77877c;
+    --border: #e5ece6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.navbar {
+    height: 76px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 7%;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--green-dark);
+}
+
+.brand-icon {
+    background: var(--green-light);
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+}
+
+.nav-right {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 55px 24px 70px;
+}
+
+.hero {
+    text-align: center;
+    margin-bottom: 38px;
+}
+
+.eyebrow {
+    display: inline-block;
+    background: var(--green-light);
+    color: var(--green);
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(30px, 5vw, 47px);
+    line-height: 1.2;
+    margin: 20px 0 12px;
+    letter-spacing: -1.5px;
+}
+
+.hero h1 span { color: var(--green); }
+
+.hero p {
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 600px;
+    margin: auto;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: stretch;
+}
+
+.card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 8px 30px rgba(24, 64, 39, 0.045);
+}
+
+.card-heading {
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.card-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 25px;
+}
+
+.dropzone {
+    border: 2px dashed #b8d5c1;
+    background: #f7fbf7;
+    border-radius: 16px;
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 25px;
+    text-align: center;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.dropzone:hover, .dropzone.dragover {
+    border-color: var(--green);
+    background: #edf7ef;
+}
+
+.upload-icon {
+    font-size: 39px;
+    margin-bottom: 14px;
+}
+
+.dropzone strong {
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.dropzone span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+#fileInput { display: none; }
+
+#preview {
+    display: none;
+    width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin-top: 18px;
+}
+
+.file-name {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--green);
+    overflow-wrap: anywhere;
+}
+
+.analyze-btn {
+    width: 100%;
+    background: var(--green);
+    border: none;
+    color: white;
+    padding: 16px;
+    border-radius: 12px;
+    margin-top: 20px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.analyze-btn:hover {
+    background: var(--green-dark);
+    transform: translateY(-1px);
+}
+
+.analyze-btn:disabled {
+    opacity: .65;
+    cursor: wait;
+    transform: none;
+}
+
+.info-box {
+    margin-top: 20px;
+    padding: 14px;
+    background: #f5f8f5;
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.error {
+    padding: 15px 18px;
+    border-radius: 12px;
+    color: #a12626;
+    background: #fff0ef;
+    margin-bottom: 22px;
+}
+
+.result-section {
+    margin-top: 28px;
+}
+
+.result-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.status {
+    color: var(--green);
+    background: var(--green-light);
+    border-radius: 30px;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.result-image {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 14px;
+    background: #edf3ed;
+}
+
+.result-label {
+    font-family: 'Manrope', sans-serif;
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--green-dark);
+    margin: 12px 0;
+}
+
+.confidence-value {
+    font-size: 35px;
+    font-weight: 800;
+    color: var(--green);
+    font-family: 'Manrope', sans-serif;
+}
+
+.confidence-caption {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 22px;
+}
+
+.section-label {
+    font-size: 14px;
+    font-weight: 800;
+    margin: 23px 0 16px;
+}
+
+.prediction {
+    margin-bottom: 18px;
+}
+
+.prediction-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.prediction-head span:first-child {
+    max-width: 80%;
+}
+
+.bar {
+    width: 100%;
+    height: 9px;
+    background: #edf1ed;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #176b45, #65b77c);
+    border-radius: 20px;
+}
+
+.remedy {
+    margin-top: 24px;
+    padding: 20px;
+    background: #eff7ef;
+    border-left: 4px solid var(--green);
+    border-radius: 12px;
+    line-height: 1.7;
+    font-size: 13px;
+    white-space: pre-line;
+}
+
+.remedy strong {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--green-dark);
+    font-size: 14px;
+}
+
+.footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 25px;
+    border-top: 1px solid var(--border);
+}
+
+@media(max-width: 760px) {
+    .workspace, .result-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .navbar { padding: 0 20px; }
+    main { padding: 35px 16px 50px; }
+    .card { padding: 21px; }
+    .nav-right { display: none; }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="brand">
+        <div class="brand-icon">🌿</div>
+        LeafAI
+    </div>
+    <div class="nav-right">AI-POWERED PLANT HEALTH ANALYSIS</div>
+</nav>
+
+<main>
+
+    <section class="hero">
+        <div class="eyebrow">Intelligent Agriculture Technology</div>
+        <h1>Protect your plants with <span>AI intelligence.</span></h1>
+        <p>
+            Upload a leaf image and let our deep learning model
+            identify possible plant diseases and provide helpful guidance.
+        </p>
+    </section>
+
+    {% if error %}
+    <div class="error">⚠️ {{ error }}</div>
+    {% endif %}
+
+    <section class="workspace">
+
+        <div class="card">
+            <h2 class="card-heading">Analyze a leaf</h2>
+            <p class="card-subtitle">
+                Upload a clear image of an affected plant leaf.
+            </p>
+
+            <form id="uploadForm" action="/predict" method="post"
+                  enctype="multipart/form-data">
+
+                <label class="dropzone" id="dropzone" for="fileInput">
+                    <div class="upload-icon">📤</div>
+                    <strong>Drop your leaf image here</strong>
+                    <span>or click to browse from your device</span>
+                    <span style="margin-top:12px">JPG, JPEG or PNG</span>
+                </label>
+
+                <input type="file" id="fileInput" name="file"
+                       accept="image/jpeg,image/png,image/webp" required>
+
+                <img id="preview" alt="Selected leaf preview">
+                <div class="file-name" id="fileName"></div>
+
+                <button class="analyze-btn" id="analyzeBtn" type="submit">
+                    Analyze Plant Disease →
+                </button>
+            </form>
+
+            <div class="info-box">
+                🔒 Your image is submitted to the local Flask application
+                for AI analysis. Predictions are estimates, not a
+                laboratory-confirmed diagnosis.
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-heading">How it works</h2>
+            <p class="card-subtitle">
+                A simple process powered by deep learning.
+            </p>
+
+            <div style="padding:12px 0">
+                <div style="font-size:27px;margin-bottom:12px">📷</div>
+                <strong>01. Upload an image</strong>
+                <p class="card-subtitle">
+                    Select a clear photograph of a plant leaf.
+                </p>
+            </div>
+
+            <hr style="border:0;border-top:1px solid var(--border)">
+
+            <div style="padding:20px 0">
+                <div style="font-size:27px;margin-bottom:12px">🧠</div>
+                <strong>02. AI analysis</strong>
+                <p class="card-subtitle">
+                    MobileNetV2 analyzes the image and compares
+                    learned visual patterns across 21 classes.
+                </p>
+            </div>
+
+            <hr style="border:0;border-top:1px solid var(--border)">
+
+            <div style="padding:20px 0 5px">
+                <div style="font-size:27px;margin-bottom:12px">📊</div>
+                <strong>03. View your results</strong>
+                <p class="card-subtitle">
+                    Explore the predicted class, confidence
+                    and alternative predictions.
+                </p>
+            </div>
+        </div>
+
+    </section>
+
+    {% if result %}
+    <section class="result-section">
+
+        <div class="result-top">
+            <h2 class="card-heading">Analysis Results</h2>
+            <span class="status">✓ ANALYSIS COMPLETE</span>
+        </div>
+
+        <div class="card">
+            <div class="result-grid">
+
+                <div>
+                    <img class="result-image"
+                         src="{{ result.image_url }}"
+                         alt="Uploaded plant leaf">
+                </div>
+
+                <div>
+                    <div class="eyebrow">Most likely prediction</div>
+
+                    <div class="result-label">{{ result.label }}</div>
+
+                    <div class="confidence-value">
+                        {{ result.confidence }}%
+                    </div>
+
+                    <div class="confidence-caption">
+                        Model prediction confidence
+                    </div>
+
+                    <div class="section-label">
+                        Top 3 prediction probabilities
+                    </div>
+
+                    {% for item in result.top_results %}
+                    <div class="prediction">
+                        <div class="prediction-head">
+                            <span>{{ item.label }}</span>
+                            <span>{{ item.confidence }}%</span>
+                        </div>
+                        <div class="bar">
+                            <div class="bar-fill"
+                                 style="width: {{ item.confidence }}%">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <div class="remedy">
+                <strong>💡 Disease guidance & recommendations</strong>
+                {{ result.remedy }}
+            </div>
+        </div>
+
+    </section>
+    {% endif %}
+
+</main>
+
+<footer class="footer">
+    LeafAI · AI-Based Plant Disease Detection System
+    <br><br>
+    Powered by TensorFlow, MobileNetV2 & Flask
+</footer>
+
+<script>
+const fileInput = document.getElementById('fileInput');
+const dropzone = document.getElementById('dropzone');
+const preview = document.getElementById('preview');
+const fileName = document.getElementById('fileName');
+const uploadForm = document.getElementById('uploadForm');
+const analyzeBtn = document.getElementById('analyzeBtn');
+
+function showPreview(file) {
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        alert('Please select a valid image.');
+        fileInput.value = '';
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = 'block';
+    fileName.textContent = 'Selected file: ' + file.name;
+}
+
+fileInput.addEventListener('change', function() {
+    showPreview(this.files[0]);
+});
+
+['dragenter', 'dragover'].forEach(event => {
+    dropzone.addEventListener(event, function(e) {
+        e.preventDefault();
+        dropzone.classList.add('dragover');
+    });
+});
+
+['dragleave', 'drop'].forEach(event => {
+    dropzone.addEventListener(event, function(e) {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+    });
+});
+
+dropzone.addEventListener('drop', function(e) {
+    const files = e.dataTransfer.files;
+    if (files.length) {
+        fileInput.files = files;
+        showPreview(files[0]);
+    }
+});
+
+uploadForm.addEventListener('submit', function() {
+    if (!fileInput.files.length) return;
+
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = 'Analyzing your leaf...';
+});
+</script>
+
+</body>
+</html>
+
